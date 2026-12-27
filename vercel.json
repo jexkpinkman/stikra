@@ -1,0 +1,1 @@
+{"functions": {"api/pack.js": {"maxDuration": 60}, "api/scan.js": {"maxDuration": 60}, "api/single.js": {"maxDuration": 60}, "api/send.js": {"maxDuration": 60}, "api/gif.js": {"maxDuration": 60}}}

@@ -1,0 +1,13 @@
+{
+  "name": "stikra",
+  "version": "1.0.0",
+  "description": "Turn TikTok comment stickers into a WhatsApp sticker pack",
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@vercel/blob": "^3.0.1",
+    "sharp": "^0.35.6"
+  },
+  "type": "module"
+}

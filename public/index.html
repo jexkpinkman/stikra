@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stikra — TikTok Comment Stickers</title>
+<meta name="description" content="Download stickers from TikTok comments: get them sent by bot as real WhatsApp stickers, download them yourself, or share them to WhatsApp as moving GIFs.">
+<style>
+:root{--bg:#050505;--panel:#101010;--panel2:#161616;--line:#262626;--text:#f5f5f5;--muted:#a3a3a3;--accent:#ffffff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;overflow-x:hidden}
+.glow{position:fixed;inset:0;pointer-events:none;background:radial-gradient(600px 320px at 50% -60px,rgba(255,255,255,.14),transparent 65%),radial-gradient(500px 300px at 90% 110%,rgba(255,255,255,.06),transparent 60%)}
+header{position:relative;display:flex;justify-content:space-between;align-items:center;padding:20px clamp(16px,5vw,56px)}
+.logo{font-weight:800;font-size:22px;letter-spacing:-.5px;display:flex;gap:10px;align-items:center}
+nav a{color:var(--muted);text-decoration:none;font-size:14px;margin-left:22px}
+nav a:hover{color:#fff}
+main{position:relative;max-width:980px;margin:0 auto;padding:24px 16px 80px}
+.hero{text-align:center;padding:36px 0 28px}
+.hero h1{font-size:clamp(34px,6vw,58px);line-height:1.05;letter-spacing:-1.5px;font-weight:800}
+.hero p{color:var(--muted);margin:16px auto 0;max-width:560px;font-size:16px;line-height:1.6}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+.row{display:flex;gap:10px}
+input[type=text]{flex:1;background:#0a0a0a;border:1px solid var(--line);border-radius:12px;color:var(--text);padding:14px 16px;font-size:15px;outline:none;min-width:0}
+input[type=text]:focus{border-color:#555}
+button{background:#fff;color:#050505;border:0;border-radius:12px;padding:14px 22px;font-weight:700;font-size:15px;cursor:pointer;transition:transform .15s,opacity .15s;white-space:nowrap}
+button:hover{transform:translateY(-1px)}
+button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+button.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+.status{margin-top:14px;font-size:14px;color:var(--muted);min-height:20px}
+.status.err{color:#ff8a8a}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:22px 0}
+.step{border:1px solid var(--line);border-radius:16px;padding:16px;background:rgba(255,255,255,.02)}
+.step b{display:block;margin-bottom:6px;font-size:14px}
+.step span{color:var(--muted);font-size:13px;line-height:1.55}
+.step .n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#fff;color:#000;font-size:12px;font-weight:800;margin-bottom:10px}
+#results{display:none;margin-top:26px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.bar .count{color:var(--muted);font-size:14px}
+.bar .count b{color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px}
+.stk{position:relative;border:1px solid var(--line);border-radius:16px;overflow:hidden;cursor:pointer;aspect-ratio:1;background:repeating-conic-gradient(#1b1b1b 0% 25%,#121212 0% 50%) 0 0/20px 20px;transition:transform .15s,border-color .15s}
+.stk:hover{transform:translateY(-2px)}
+.stk img{width:100%;height:100%;object-fit:contain;display:block}
+.stk.sel{border-color:#fff;box-shadow:0 0 0 2px #fff inset}
+.stk .tick{position:absolute;top:8px;right:8px;width:24px;height:24px;border-radius:50%;background:#fff;color:#000;display:none;place-items:center;font-size:14px;font-weight:800}
+.stk.sel .tick{display:grid}
+.stk .tag{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.7);color:#fff;border:1px solid #444;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:700}.stk .cnt{position:absolute;bottom:8px;left:8px;background:rgba(0,0,0,.7);color:#fff;border-radius:999px;padding:2px 8px;font-size:11px}.filter{display:flex;gap:8px;margin-bottom:12px}.filter button{padding:8px 14px;font-size:13px}.filter button.on{background:#fff;color:#000}.stk .dl{position:absolute;bottom:8px;right:8px;width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;border:1px solid #444;display:grid;place-items:center;font-size:15px;cursor:pointer;padding:0}
+.stk .dl:hover{background:#fff;color:#000}
+.share-status{font-size:13px;color:var(--muted);line-height:1.6;min-height:18px}.share-status.err{color:#ff8a8a}.wa-open{display:block;text-align:center;background:#fff;color:#050505;text-decoration:none;font-weight:700;font-size:15px;border-radius:12px;padding:14px 22px}
+.choices{margin-top:22px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.choice{border:1px solid var(--line);border-radius:16px;padding:18px;background:rgba(255,255,255,.02);display:flex;flex-direction:column;gap:10px}.choice h3{font-size:16px}.choice p{color:var(--muted);font-size:13px;line-height:1.6;flex:1}.choice button{width:100%}.choice input{width:100%}
+.pack label{display:block;font-size:13px;color:var(--muted);margin-bottom:8px}
+.tray{display:flex;align-items:center;gap:12px;margin-top:14px;color:var(--muted);font-size:13px;flex-wrap:wrap}
+.tray img{width:48px;height:48px;border-radius:12px;border:1px solid var(--line);object-fit:contain;background:#111;display:none}
+input[type=file]{color:var(--muted);font-size:13px;max-width:220px}
+.save{margin-top:18px;border:1px solid var(--line);border-radius:16px;padding:18px;background:rgba(255,255,255,.02)}
+.save h3{font-size:16px;margin-bottom:10px}
+.save ol{margin:0 0 12px 20px;color:var(--muted);font-size:14px;line-height:1.75}
+.save b{color:#fff}
+.save p{color:var(--muted);font-size:14px;line-height:1.7}
+.needapp{margin-top:14px;border:1px solid #3a3a3a;border-radius:14px;padding:14px 16px;background:rgba(255,255,255,.04);font-size:14px;line-height:1.65;color:var(--muted)}
+.needapp b{color:#fff}
+.store{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.store a{display:inline-flex;align-items:center;gap:8px;background:#fff;color:#050505;text-decoration:none;font-weight:700;font-size:14px;border-radius:12px;padding:12px 18px}
+.store a.alt{background:transparent;color:#fff;border:1px solid var(--line)}
+footer{position:relative;text-align:center;color:#666;font-size:13px;padding:26px 16px 40px;line-height:1.7}
+@media(max-width:820px){.choices{grid-template-columns:1fr}}@media(max-width:640px){.steps{grid-template-columns:1fr}.row{flex-direction:column}nav a{margin-left:14px}}
+</style>
+</head>
+<body>
+<div class="glow"></div>
+<header>
+  <div class="logo">Stikra</div>
+  <nav><a href="#tool">Sticker tool</a><a href="#how">How it works</a></nav>
+</header>
+<main>
+  <section class="hero">
+    <h1>TikTok comment stickers,<br>ready for WhatsApp.</h1>
+    <p>Paste a TikTok video link, pick the stickers people dropped in the comments, then get them sent by bot as real WhatsApp stickers, download them yourself, or share them to WhatsApp as moving GIFs.</p>
+  </section>
+
+  <section class="card" id="tool">
+    <div class="row">
+      <input type="text" id="link" placeholder="Paste a TikTok video link…" autocomplete="off">
+      <button id="scanBtn">Find stickers</button>
+    </div>
+    <div class="status" id="status"></div>
+
+    <div id="results">
+      <div class="bar">
+        <div class="count"><b id="selCount">0</b> dari 30 dipilih · <span id="foundCount"></span></div>
+        <div>
+          <button class="ghost" id="moreBtn" style="display:none">Load more</button>
+        </div>
+      </div>
+      <div class="filter"><button data-f="all" class="ghost on">All</button><button data-f="sticker" class="ghost">Stickers</button><button data-f="photo" class="ghost">Photos</button><button data-f="video" class="ghost">Videos</button></div><div class="grid" id="grid"></div>
+      <div class="choices">
+        <div class="choice">
+          <h3>A. Send via bot</h3>
+          <p>Stiker WhatsApp asli, dikirim langsung ke chat kamu. Isi nomor WhatsApp kamu, lalu bot akan mengirim stiker yang dipilih. Setelah sampai, tekan stikernya lalu pilih <b>Tambah ke favorit</b> supaya tersimpan di keyboard stiker.</p>
+          <label for="waNumber" style="font-size:13px;color:var(--muted)">Nomor WhatsApp kamu</label>
+          <input type="text" id="waNumber" inputmode="tel" placeholder="081234567890">
+          <button id="sendBtn" disabled>Send to my WhatsApp</button>
+        </div>
+        <div class="choice">
+          <h3>B. Download yourself</h3>
+          <p>Gambar WebP 512×512 dalam file ZIP, atau unduh satu-satu pakai tombol ↓ di tiap stiker. Ini hanya gambar biasa, jadi tidak otomatis masuk ke keyboard stiker WhatsApp.</p>
+          <button id="zipBtn" class="ghost" disabled>Download ZIP (.zip)</button>
+          <button id="singleBtn" class="ghost">Download selected sticker (.webp)</button>
+        </div>
+        <div class="choice">
+          <h3>C. Share to WhatsApp</h3>
+          <p>Kirim stiker yang dipilih ke chat WhatsApp sebagai <b>GIF bergerak</b>, jadi geraknya tetap jalan. Ini bukan stiker di keyboard WhatsApp.</p>
+          <button id="shareBtn" class="ghost" disabled>Share GIF to WhatsApp</button>
+          <div class="share-status" id="shareStatus"></div>
+          <a id="waOpen" class="wa-open" href="https://wa.me/" target="_blank" rel="noopener" style="display:none">Buka WhatsApp</a>
+        </div>
+      </div>
+    </div>
+    <div class="save">
+        <h3>Cara menyimpan</h3>
+        <p><b>Lewat bot — jadi stiker asli:</b></p>
+        <ol>
+          <li>Pilih stikernya, isi nomor WhatsApp kamu, lalu tekan tombol <b>Send to my WhatsApp</b>.</li>
+          <li>Bot akan mengirim tiap stiker ke chat WhatsApp kamu sebagai stiker asli.</li>
+          <li>Tekan stiker yang masuk, lalu pilih <b>Tambah ke favorit</b>. Selesai, stikernya sekarang tersimpan di keyboard stiker WhatsApp kamu.</li>
+        </ol>
+        <p><b>Unduh sendiri — hasilnya gambar:</b> tombol ↓ di tiap stiker akan mengunduh file gambar WebP. Cocok buat disimpan atau diedit, tapi tidak otomatis masuk ke keyboard stiker WhatsApp.</p>
+        <p style="margin-top:10px"><b>Share ke WhatsApp — hasilnya GIF bergerak:</b> stiker terpilih diubah jadi GIF lalu dikirim ke chat, geraknya tetap jalan. Ini bukan stiker di keyboard WhatsApp; kalau mau jadi stiker asli di keyboard, pakai cara lewat bot.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="steps" id="how">
+    <div class="step"><span class="n">1</span><b>Paste the link</b><span>Salin link video TikTok publik apa saja, link pendek juga bisa.</span></div>
+    <div class="step"><span class="n">2</span><b>Pick your stickers</b><span>Stiker diambil dari komentar video, termasuk yang bergerak/animasi dan foto komentar.</span></div>
+    <div class="step"><span class="n">3</span><b>Receive on WhatsApp</b><span>Isi nomor WhatsApp kamu, bot akan mengirim stikernya langsung ke chat sebagai stiker asli. Atau unduh sendiri sebagai gambar WebP pakai tombol ↓.</span></div>
+  </section>
+</main>
+<footer>Stikra adalah alat independen dan tidak terafiliasi dengan TikTok, ByteDance, WhatsApp, atau Meta.<br>Hanya video publik dengan komentar terbuka yang bisa dipindai.</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+let stickers=[],selected=new Set(),filterKind='all',awemeId=null,scanState=null,hasMore=false,exhausted=false,scannedTotal=0,scanning=false;
+function setStatus(msg,err){const s=$('status');s.textContent=msg||'';s.className='status'+(err?' err':'');}
+function render(){
+  const g=$('grid');g.innerHTML='';
+  stickers.forEach((s,i)=>{
+    if(filterKind!=='all'&&(s.kind||'sticker')!==filterKind)return;
+    const d=document.createElement('div');d.className='stk'+(selected.has(i)?' sel':'');
+    d.innerHTML='<img alt="" referrerpolicy="no-referrer"><span class="tag">'+(s.kind==='photo'?'Photo':s.kind==='video'?'Video':'Sticker')+'</span>'+(s.count>1?'<span class="cnt">×'+s.count+'</span>':'')+'<span class="tick">✓</span><button class="dl" title="Unduh stiker ini (.webp)">↓</button>';
+    d.querySelector('.dl').onclick=e=>{e.stopPropagation();downloadSingle(i);};
+    d.querySelector('img').src='/api/img?u='+encodeURIComponent(s.still||s.animated);
+    d.onclick=()=>{
+      if(selected.has(i))selected.delete(i);
+      else{if(selected.size>=30){setStatus('Maksimal 30 stiker yang bisa dipilih.',true);return;}selected.add(i);}
+      render();
+    };
+    g.appendChild(d);
+  });
+  $('selCount').textContent=selected.size;
+  const nStk=stickers.filter(s=>s.kind==='sticker'||!s.kind).length,nFoto=stickers.filter(s=>s.kind==='photo').length,nVid=stickers.filter(s=>s.kind==='video').length;$('foundCount').textContent=stickers.length+' ditemukan ('+nStk+' stiker, '+nFoto+' foto'+(nVid?', '+nVid+' video':'')+')';
+  $('sendBtn').disabled=selected.size<1;$('zipBtn').disabled=selected.size<3;
+  $('singleBtn').disabled=selected.size<1;$('shareBtn').disabled=selected.size<1;
+  schedulePrepareGif();
+  $('moreBtn').style.display=hasMore&&stickers.length<90?'':'none';
+  $('results').style.display=stickers.length?'block':'none';
+}
+async function downloadSingle(i){
+  setStatus('Menyiapkan stiker…');
+  try{
+    const r=await fetch('/api/single',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({url:stickers[i].animated})});
+    if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.error||'Unduhan gagal. Coba lagi.');}
+    const blob=await r.blob();const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);a.download='sticker-'+(i+1)+'.webp';a.click();URL.revokeObjectURL(a.href);
+    setStatus('Stiker terunduh sebagai gambar WebP 512×512.');
+  }catch(e){setStatus(e.message,true);}
+}
+async function scan(more){
+  const link=$('link').value.trim();
+  if(!more&&!link){setStatus('Tempel link video TikTok dulu.',true);return;}
+  if(scanning)return;scanning=true;
+  $('scanBtn').disabled=true;$('moreBtn').disabled=true;
+  if(!more){stickers=[];selected=new Set();scanState=null;scannedTotal=0;exhausted=false;}
+  try{
+    // Keep scanning batch after batch until every comment and reply is checked.
+    while(true){
+      setStatus('Memindai semua komentar dan balasan… '+scannedTotal.toLocaleString()+' sudah dicek, '+stickers.length+' stiker/foto ditemukan sejauh ini.');
+      const r=await fetch('/api/scan',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify(scanState?{awemeId,state:scanState}:{url:link})});
+      const j=await r.json().catch(()=>({}));
+      if(!r.ok)throw new Error(j.error||'Pemindaian gagal. Coba lagi.');
+      awemeId=j.awemeId;scanState=j.nextState;hasMore=j.hasMore;exhausted=j.exhausted;
+      scannedTotal+=j.scannedTop+j.scannedReplies;
+      const known=new Set(stickers.map(s=>s.id));
+      stickers.forEach(s=>{if(j.counts&&j.counts[s.id])s.count=j.counts[s.id];});const fresh=j.stickers.filter(s=>!known.has(s.id));
+      const base=stickers.length;stickers=stickers.concat(fresh);
+      fresh.forEach((s,k)=>{if(selected.size<30)selected.add(base+k);});
+      render();
+      if(exhausted){
+        if(!stickers.length)setStatus('Tidak ada stiker ditemukan setelah memindai semua '+scannedTotal.toLocaleString()+' komentar dan balasan. Coba video lain.',true);
+        else if(stickers.length<3)setStatus('Di video ini hanya ada '+stickers.length+' stiker/foto — semua '+scannedTotal.toLocaleString()+' komentar dan balasan sudah dipindai. Kirim lewat bot, atau unduh satu-satu pakai tombol ↓.');
+        else setStatus('Selesai — ditemukan '+stickers.filter(s=>s.kind==='sticker'||!s.kind).length+' stiker + '+stickers.filter(s=>s.kind==='photo').length+' foto komentar'+(stickers.some(s=>s.kind==='video')?' + '+stickers.filter(s=>s.kind==='video').length+' video komentar':'')+' · '+scannedTotal.toLocaleString()+' komentar dan balasan sudah dipindai. Pilih sampai 30, isi nomor WhatsApp kamu, lalu kirim lewat bot. Tombol ↓ untuk unduh gambar satu-satu.');
+        break;
+      }
+    }
+  }catch(e){setStatus(e.message,true);}
+  scanning=false;$('scanBtn').disabled=false;$('moreBtn').disabled=false;render();
+}
+document.querySelectorAll('.filter button').forEach(b=>b.onclick=()=>{filterKind=b.dataset.f;document.querySelectorAll('.filter button').forEach(x=>x.classList.toggle('on',x===b));render();});
+$('singleBtn').onclick=()=>{const i=[...selected][0];if(i!==undefined)downloadSingle(i);};
+$('scanBtn').onclick=()=>scan(false);
+$('moreBtn').onclick=()=>scan(true);
+$('link').addEventListener('keydown',e=>{if(e.key==='Enter')scan(false);});
+// --- Share GIF to WhatsApp ---
+// The GIF is prepared in the background as soon as a sticker is selected,
+// so the share call happens inside the tap gesture. Calling navigator.share
+// after a slow fetch loses the user-gesture permission on mobile browsers
+// (NotAllowedError) and the button looks dead.
+const gifCache=new Map();let gifTimer=null;
+function setShareStatus(msg,err){const el=$('shareStatus');el.textContent=msg||'';el.className='share-status'+(err?' err':'');if(msg)setStatus(msg,err);}
+function firstSelected(){const a=[...selected].sort((x,y)=>x-y);return a.length?a[0]:undefined;}
+function prepareGif(i){
+  const url=stickers[i]&&stickers[i].animated;if(!url)return Promise.reject(new Error('Stiker tidak ditemukan.'));
+  const hit=gifCache.get(url);if(hit)return hit.promise;
+  const entry={file:null,blob:null,promise:null};
+  entry.promise=(async()=>{
+    const r=await fetch('/api/gif',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url})});
+    if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.error||'GIF gagal disiapkan. Coba lagi.');}
+    entry.blob=await r.blob();
+    entry.file=new File([entry.blob],'sticker.gif',{type:'image/gif'});
+    return entry;
+  })();
+  entry.promise.catch(()=>gifCache.delete(url));
+  gifCache.set(url,entry);
+  return entry.promise;
+}
+function schedulePrepareGif(){
+  clearTimeout(gifTimer);
+  const i=firstSelected();if(i===undefined||scanning)return;
+  gifTimer=setTimeout(()=>{prepareGif(i).catch(()=>{});},400);
+}
+function waFallback(entry){
+  // No file-share support: download the GIF and open WhatsApp so the user
+  // lands in WA and can attach the downloaded GIF. The visible link is a
+  // backup if the popup is blocked.
+  const a=document.createElement('a');a.href=URL.createObjectURL(entry.blob);a.download='sticker.gif';a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  const text=encodeURIComponent('GIF stiker TikTok dari Stikra: '+location.href);
+  const waUrl='https://wa.me/?text='+text;
+  $('waOpen').href=waUrl;$('waOpen').style.display='block';
+  const win=window.open(waUrl,'_blank');
+  setShareStatus(win
+    ? 'GIF-nya sudah diunduh dan WhatsApp dibuka. Di chat WhatsApp, lampirkan file sticker.gif dari folder Download, geraknya tetap jalan.'
+    : 'GIF-nya sudah diunduh. Tekan tombol Buka WhatsApp di atas, lalu lampirkan file sticker.gif dari folder Download.');
+}
+$('shareBtn').onclick=async()=>{
+  const i=firstSelected();
+  if(i===undefined){setShareStatus('Pilih stikernya dulu untuk dibagikan.',true);return;}
+  $('waOpen').style.display='none';
+  const entry=gifCache.get(stickers[i].animated);
+  if(!entry||!entry.file){
+    // GIF not ready yet: prepare it now, then ask for one more tap so the
+    // share call runs inside a fresh tap gesture instead of failing silently.
+    $('shareBtn').disabled=true;$('shareBtn').textContent='Menyiapkan GIF…';
+    setShareStatus('Menyiapkan GIF bergerak…');
+    try{
+      await prepareGif(i);
+      $('shareBtn').textContent='GIF siap — tap untuk share ke WhatsApp';
+      setShareStatus('GIF-nya siap. Tap tombolnya sekali lagi untuk membuka WhatsApp.');
+    }catch(e){
+      $('shareBtn').textContent='Share GIF to WhatsApp';
+      setShareStatus(e.message,true);
+    }
+    $('shareBtn').disabled=selected.size<1;
+    return;
+  }
+  // File already prepared: share immediately, still inside the tap gesture.
+  if(navigator.canShare&&navigator.canShare({files:[entry.file]})){
+    setShareStatus('Membuka menu share… pilih WhatsApp.');
+    try{
+      await navigator.share({files:[entry.file],title:'TikTok sticker'});
+      $('shareBtn').textContent='Share GIF to WhatsApp';
+      setShareStatus('GIF bergerak terkirim. Ini GIF, bukan stiker di keyboard WhatsApp.');
+    }catch(e){
+      if(e.name==='AbortError')setShareStatus('Share dibatalkan. Tap tombolnya lagi kalau mau kirim ke WhatsApp.');
+      else waFallback(entry);
+    }
+  }else{
+    waFallback(entry);
+  }
+};
+$('zipBtn').onclick=async()=>{
+  if(selected.size<3){setStatus('Pilih minimal 3 stiker untuk ZIP, atau unduh satu-satu pakai tombol ↓.',true);return;}
+  $('zipBtn').disabled=true;setStatus('Menyiapkan file ZIP…');
+  try{
+    const chosen=[...selected].sort((a,b)=>a-b).map(i=>stickers[i].animated);
+    const r=await fetch('/api/pack',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({name:'Sticker Pack',stickers:chosen,format:'zip'})});
+    if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.error||'File ZIP gagal dibuat. Coba lagi.');}
+    const blob=await r.blob();const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);a.download='sticker-pack.zip';a.click();URL.revokeObjectURL(a.href);
+    setStatus('ZIP terunduh: isinya '+r.headers.get('X-Sticker-Count')+' gambar WebP 512×512.');
+  }catch(e){setStatus(e.message,true);}
+  $('zipBtn').disabled=selected.size<3;
+};
+$('sendBtn').onclick=async()=>{
+  const number=$('waNumber').value.trim();
+  if(!number){setStatus('Isi nomor WhatsApp kamu dulu. Contoh: 081234567890',true);return;}
+  $('sendBtn').disabled=true;setStatus('Menyiapkan stiker kamu dan mengirimnya ke bot…');
+  try{
+    const chosen=[...selected].sort((a,b)=>a-b).map(i=>stickers[i].animated);
+    const r=await fetch('/api/send',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({number,stickers:chosen})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(j.error||'Gagal mengirim. Coba lagi.');
+    setStatus('Selesai. '+j.count+' stiker sedang dikirim bot ke WhatsApp '+number+'. Cek chat kamu, tekan stikernya, lalu pilih Tambah ke favorit.'+(j.failed?' '+j.failed+' stiker gagal disiapkan.':''));
+  }catch(e){setStatus(e.message,true);}
+  $('sendBtn').disabled=selected.size<1;$('zipBtn').disabled=selected.size<3;
+};
+</script>
+</body>
+</html>
