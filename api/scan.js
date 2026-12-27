@@ -127,29 +127,38 @@ export default async function handler(req, res) {
     // mid-list while later cursors still return comments (and stickers).
     // Sweep cursors in PAGE steps until past the listed total with an
     // empty page, or 3 empty pages in a row.
+    // Overlapping cursors (step 10, count 50): ranking shifts between
+    // pages, so non-overlapping sweeps miss comments entirely (proven:
+    // a sticker at offset ~x only surfaces on offset-10 cursors).
     while (!topDone && stickers.length < target && Date.now() - started < BUDGET_MS) {
-      const j = await fetchJson(
-        `https://www.tiktok.com/api/comment/list/?aid=1988&aweme_id=${awemeId}&count=${PAGE}&cursor=${cursor}`, awemeId);
-      if (!j) {
+      const batchCursors = firstPage ? [cursor] : Array.from({ length: 8 }, (_, i) => cursor + i * 10);
+      const pages = await Promise.all(batchCursors.map(c => fetchJson(
+        `https://www.tiktok.com/api/comment/list/?aid=1988&aweme_id=${awemeId}&count=${PAGE}&cursor=${c}`, awemeId)));
+      if (!pages.some(Boolean)) {
         if (firstPage && scannedTop === 0) {
           return res.status(502).json({ error: 'Komentar tidak bisa dibaca. Videonya mungkin privat atau komentarnya ditutup.' });
         }
         break;
       }
       firstPage = false;
-      const comments = j.comments || [];
-      if (comments.length && j.total > total) total = j.total;
-      scannedTop += comments.length;
-      collect(comments, stickers, seen, counts, seenCids);
-      for (const c of comments) {
-        if ((c.reply_comment_total || 0) > 0 && !parentIds.has(c.cid)) {
-          parentIds.add(c.cid);
-          parents.push({ cid: c.cid, total: c.reply_comment_total, cur: 0 });
+      let batchComments = 0;
+      for (const j of pages) {
+        if (!j) continue;
+        const comments = j.comments || [];
+        if (comments.length && j.total > total) total = j.total;
+        scannedTop += comments.length;
+        batchComments += comments.length;
+        collect(comments, stickers, seen, counts, seenCids);
+        for (const c of comments) {
+          if ((c.reply_comment_total || 0) > 0 && !parentIds.has(c.cid)) {
+            parentIds.add(c.cid);
+            parents.push({ cid: c.cid, total: c.reply_comment_total, cur: 0 });
+          }
         }
       }
-      emptyRun = comments.length ? 0 : emptyRun + 1;
-      cursor += PAGE;
-      if ((cursor >= total && emptyRun >= 1) || emptyRun >= 3) topDone = true;
+      emptyRun = batchComments ? 0 : emptyRun + 1;
+      cursor += batchCursors.length * 10;
+      if ((cursor > total + PAGE && emptyRun >= 1) || emptyRun >= 2) topDone = true;
     }
 
     // Phase 2: replies, parallel batches. Same has_more problem, so sweep
@@ -171,8 +180,8 @@ export default async function handler(req, res) {
           scanned += comments.length;
           found.push(...comments);
           empty = comments.length ? 0 : empty + 1;
-          cur += PAGE;
-          if ((cur >= Math.max(p.total || 0, PAGE) && empty >= 1) || empty >= 2) { done = true; break; }
+          cur += 10; // overlapping cursors, same ranking-shift reason
+          if ((cur > Math.max(p.total || 0, PAGE) + PAGE && empty >= 1) || empty >= 3) { done = true; break; }
         }
         return { found, scanned, parent: done ? null : { cid: p.cid, total: p.total, cur } };
       }));
