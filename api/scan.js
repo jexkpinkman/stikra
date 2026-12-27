@@ -161,10 +161,39 @@ export default async function handler(req, res) {
       if ((cursor > total + PAGE && emptyRun >= 1) || emptyRun >= 2) topDone = true;
     }
 
+    // Phase 1b: app-style view (aid=1233) lists far more comments than
+    // the web view (aid=1988 filters pure-sticker comments out), but
+    // strips cmt_sticker_struct/image_list. Use it only to discover
+    // reply threads whose parent is invisible on web; the replies
+    // themselves are fetched with aid=1988 below so media survives.
+    let mobileDone = !!state?.mobileDone;
+    let mobileCursor = state?.mobileCursor ?? 0;
+    let mobileEmpty = 0;
+    while (topDone && !mobileDone && Date.now() - started < BUDGET_MS) {
+      const batchCursors = Array.from({ length: 8 }, (_, i) => mobileCursor + i * 10);
+      const pages = await Promise.all(batchCursors.map(c => fetchJson(
+        `https://www.tiktok.com/api/comment/list/?aid=1233&aweme_id=${awemeId}&count=${PAGE}&cursor=${c}`, awemeId)));
+      let batchComments = 0;
+      for (const j of pages) {
+        if (!j) continue;
+        const comments = j.comments || [];
+        batchComments += comments.length;
+        for (const c of comments) {
+          if ((c.reply_comment_total || 0) > 0 && !parentIds.has(c.cid)) {
+            parentIds.add(c.cid);
+            parents.push({ cid: c.cid, total: c.reply_comment_total, cur: 0 });
+          }
+        }
+      }
+      mobileEmpty = batchComments ? 0 : mobileEmpty + 1;
+      mobileCursor += batchCursors.length * 10;
+      if ((mobileCursor > total + PAGE && mobileEmpty >= 1) || mobileEmpty >= 2) mobileDone = true;
+    }
+
     // Phase 2: replies, parallel batches. Same has_more problem, so sweep
     // each thread until past its reply total with an empty page. Threads
     // cut off by the time budget are re-queued with their cursor.
-    while (topDone && stickers.length < target && parents.length && Date.now() - started < BUDGET_MS) {
+    while (topDone && mobileDone && stickers.length < target && parents.length && Date.now() - started < BUDGET_MS) {
       const batch = parents.splice(0, 8);
       const results = await Promise.all(batch.map(async (p) => {
         const found = [];
@@ -195,9 +224,9 @@ export default async function handler(req, res) {
       if (Date.now() - started >= BUDGET_MS) break;
     }
 
-    const exhausted = topDone && parents.length === 0;
+    const exhausted = topDone && mobileDone && parents.length === 0;
     const nextState = exhausted ? null : {
-      cursor, parents, topDone, total, emptyRun, seenIds: [...seen], seenCids: [...seenCids], counts,
+      cursor, parents, topDone, mobileDone, mobileCursor, total, emptyRun, seenIds: [...seen], seenCids: [...seenCids], counts,
     };
     return res.json({
       awemeId, stickers: stickers.map(s => ({ ...s, count: counts[s.id] || 1 })), counts, totalComments: total,
